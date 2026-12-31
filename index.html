@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -14,9 +14,10 @@ h1{color:#f5c542;font-size:28px}
 .item{background:#fff;color:#222;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:bold}
 .item small{display:block;color:#666;margin-top:6px;font-weight:normal}
 .card{background:#fff;color:#222;border-radius:16px;padding:16px;margin-top:16px;text-align:right}
-.card input{width:100%;padding:12px;margin:6px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+.card input,.card select{width:100%;padding:12px;margin:6px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 .card button{width:100%;padding:14px;font-size:18px;border:0;border-radius:12px;background:#2b1055;color:#f5c542;font-weight:bold}
 #msg{color:#7CFC9A;min-height:26px;font-weight:bold}
+#svcTotal{font-weight:bold;color:#2b1055}
 </style>
 </head>
 <body>
@@ -28,6 +29,21 @@ h1{color:#f5c542;font-size:28px}
 <p id="modeNote">مبيعات العامل: عندو 20% من الربح</p>
 <div class="grid" id="grid"></div>
 <p id="msg"></p>
+<div class="card">
+<b>تصوير وطباعة وهدايا - سعر مرن</b>
+<select id="svcType">
+<option>تصوير أبيض وأسود</option>
+<option>تصوير ملون</option>
+<option>طباعة</option>
+<option>تغليف هدية</option>
+<option>خدمة أخرى</option>
+</select>
+<input id="svcQty" type="number" placeholder="عدد الصفحات أو الكمية" oninput="svcCalc()">
+<input id="svcPrice" type="number" placeholder="سعر الصفحة للزبون بالجنيه" oninput="svcCalc()">
+<input id="svcCost" type="number" placeholder="تكلفة الصفحة عليك بالجنيه" oninput="svcCalc()">
+<p id="svcTotal">الإجمالي: 0 جنيه</p>
+<button onclick="addService()">تسجيل الخدمة</button>
+</div>
 <div class="card" id="summary"></div>
 <div class="card">
 <b>إضافة صنف جديد للمخزون</b>
@@ -63,6 +79,23 @@ function sell(id){
  save();render();
  document.getElementById('msg').textContent='اتباع '+p.name+' بـ '+p.price+' جنيه';
 }
+function svcCalc(){
+ var q=Number(document.getElementById('svcQty').value)||0;
+ var pr=Number(document.getElementById('svcPrice').value)||0;
+ var co=Number(document.getElementById('svcCost').value)||0;
+ document.getElementById('svcTotal').textContent='الإجمالي: '+(q*pr)+' جنيه - الربح: '+(q*(pr-co))+' جنيه';
+}
+function addService(){
+ var type=document.getElementById('svcType').value;
+ var q=Number(document.getElementById('svcQty').value);
+ var pr=Number(document.getElementById('svcPrice').value);
+ var co=Number(document.getElementById('svcCost').value)||0;
+ if(!q||!pr){document.getElementById('msg').textContent='دخل عدد الصفحات وسعر الصفحة';return;}
+ var profit=q*(pr-co);
+ sales.push({name:type+' × '+q,price:q*pr,profit:profit,who:mode,commission:mode=='worker'?profit*0.2:0,time:new Date().toISOString(),synced:false});
+ save();render();
+ document.getElementById('msg').textContent='اتسجلت '+type+' بـ '+(q*pr)+' جنيه';
+}
 function addProduct(){
  var name=document.getElementById('pName').value.trim();
  var cost=Number(document.getElementById('pCost').value);
@@ -84,11 +117,4 @@ function render(){
  var total=0,profit=0,comm=0,unsynced=0;
  sales.forEach(function(s){total+=s.price;profit+=s.profit;comm+=s.commission;if(!s.synced)unsynced++;});
  document.getElementById('summary').innerHTML=
- '<b>ملخص المبيعات المحفوظة</b><br>عدد العمليات: '+sales.length+
- '<br>إجمالي البيع: '+total+' جنيه<br>إجمالي الربح: '+profit+' جنيه'+
- '<br>نسبة العامل المستحقة: '+comm+' جنيه<br>عمليات لسه ما اتزامنت: '+unsynced;
-}
-render();
-</script>
-</body>
-</html>
+ '<b>ملخص المبيعات المحفوظة</
