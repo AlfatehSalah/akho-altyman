@@ -18,6 +18,7 @@ h1{color:#f5c542;font-size:28px}
 .card button{width:100%;padding:14px;font-size:18px;border:0;border-radius:12px;background:#2b1055;color:#f5c542;font-weight:bold}
 #msg{color:#7CFC9A;min-height:26px;font-weight:bold}
 #svcTotal{font-weight:bold;color:#2b1055}
+#syncBtn{background:#f5c542;color:#2b1055}
 </style>
 </head>
 <body>
@@ -60,6 +61,10 @@ h1{color:#f5c542;font-size:28px}
 </div>
 <div class="card" id="summary"></div>
 <div class="card">
+<button id="syncBtn">مزامنة الآن</button>
+<p id="syncMsg"></p>
+</div>
+<div class="card">
 <b>إضافة صنف جديد للمخزون</b>
 <input id="pName" placeholder="اسم الصنف">
 <input id="pCost" type="number" placeholder="سعر التكلفة بالجنيه">
@@ -69,6 +74,8 @@ h1{color:#f5c542;font-size:28px}
 </div>
 <script>
 var mode='worker';
+var FB='https://firestore.googleapis.com/v1/projects/akho-altyman/databases/(default)/documents/';
+var KEY='AIzaSyAGdBSxW5p44UqCp-7XITiC3rNnQi3hv9Y';
 function load(key,fallback){
   try{var v=JSON.parse(localStorage.getItem(key));return v||fallback;}
   catch(e){return fallback;}
@@ -172,11 +179,57 @@ function render(){
   '<br><b>الصافي البفضل للمالك: '+net+' جنيه</b>'+
   '<br>عمليات لسه ما اتزامنت: '+unsynced;
 }
+function postDoc(collection,fields){
+  return fetch(FB+collection+'?key='+KEY,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fields:fields})
+  }).then(function(r){
+    if(!r.ok){throw new Error('HTTP '+r.status);}
+    return r.json();
+  });
+}
+function syncNow(){
+  var sm=document.getElementById('syncMsg');
+  sm.textContent='جاري المزامنة...';
+  var jobs=[];
+  sales.forEach(function(s){
+    if(!s.synced){
+      jobs.push(postDoc('sales',{
+        name:{stringValue:s.name},
+        price:{doubleValue:s.price},
+        profit:{doubleValue:s.profit},
+        who:{stringValue:s.who},
+        commission:{doubleValue:s.commission},
+        time:{stringValue:s.time}
+      }).then(function(){s.synced=true;}));
+    }
+  });
+  expenses.forEach(function(e){
+    if(!e.synced){
+      jobs.push(postDoc('expenses',{
+        type:{stringValue:e.type},
+        amount:{doubleValue:e.amount},
+        note:{stringValue:e.note||''},
+        time:{stringValue:e.time}
+      }).then(function(){e.synced=true;}));
+    }
+  });
+  if(jobs.length==0){sm.textContent='ما في حاجة جديدة للمزامنة';return;}
+  Promise.all(jobs).then(function(){
+    save();render();
+    sm.textContent='تمت مزامنة '+jobs.length+' عملية بنجاح';
+  }).catch(function(err){
+    save();render();
+    sm.textContent='المزامنة فشلت: '+err.message+' - اتأكد من النت وحاول تاني';
+  });
+}
 document.getElementById('wBtn').onclick=function(){setMode('worker');};
 document.getElementById('oBtn').onclick=function(){setMode('owner');};
 document.getElementById('svcBtn').onclick=addService;
 document.getElementById('expBtn').onclick=addExpense;
 document.getElementById('addBtn').onclick=addProduct;
+document.getElementById('syncBtn').onclick=syncNow;
 document.getElementById('svcQty').oninput=svcCalc;
 document.getElementById('svcPrice').oninput=svcCalc;
 document.getElementById('svcCost').oninput=svcCalc;
