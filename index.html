@@ -15,7 +15,7 @@ h1{color:#f5c542;font-size:28px}
 .item small{display:block;color:#666;margin-top:6px;font-weight:normal}
 .card{background:#fff;color:#222;border-radius:16px;padding:16px;margin-top:16px;text-align:right}
 .card input,.card select{width:100%;padding:12px;margin:6px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
-.card button{width:100%;padding:14px;font-size:18px;border:0;border-radius:12px;background:#2b1055;color:#f5c542;font-weight:bold}
+.card button{width:100%;padding:14px;font-size:18px;border:0;border-radius:12px;background:#2b1055;color:#f5c542;font-weight:bold;margin-top:8px}
 #msg{color:#7CFC9A;min-height:26px;font-weight:bold}
 #svcTotal{font-weight:bold;color:#2b1055}
 #syncBtn{background:#f5c542;color:#2b1055}
@@ -61,8 +61,10 @@ h1{color:#f5c542;font-size:28px}
 </div>
 <div class="card" id="summary"></div>
 <div class="card">
-<button id="syncBtn">مزامنة الآن</button>
+<button id="syncBtn">مزامنة الآن - رفع</button>
+<button id="fetchBtn">جلب من السحابة - عرض الكل</button>
 <p id="syncMsg"></p>
+<div id="cloud"></div>
 </div>
 <div class="card">
 <b>إضافة صنف جديد للمخزون</b>
@@ -172,7 +174,7 @@ function render(){
   }
   var net=profit-comm-expTotal;
   document.getElementById('summary').innerHTML=
-  '<b>ملخص الحسابات المحفوظة</b><br>عدد عمليات البيع: '+sales.length+
+  '<b>ملخص هذا التلفون</b><br>عدد عمليات البيع: '+sales.length+
   '<br>إجمالي البيع: '+total+' جنيه<br>إجمالي الربح: '+profit+' جنيه'+
   '<br>نسبة العامل المستحقة: '+comm+' جنيه'+
   '<br>مصروفات المحل: '+expTotal+' جنيه'+
@@ -224,12 +226,47 @@ function syncNow(){
     sm.textContent='المزامنة فشلت: '+err.message+' - اتأكد من النت وحاول تاني';
   });
 }
+function num(f){return f?Number(f.doubleValue||f.integerValue||0):0;}
+function str(f){return f?(f.stringValue||''):'';}
+function fetchCloud(){
+  var sm=document.getElementById('syncMsg');
+  sm.textContent='جاري الجلب من السحابة...';
+  var p1=fetch(FB+'sales?pageSize=1000&key='+KEY).then(function(r){return r.json();});
+  var p2=fetch(FB+'expenses?pageSize=1000&key='+KEY).then(function(r){return r.json();});
+  Promise.all([p1,p2]).then(function(res){
+    var docs=res[0].documents||[];
+    var edocs=res[1].documents||[];
+    var total=0,profit=0,comm=0,wTotal=0,oTotal=0;
+    var lines='';
+    docs.forEach(function(d){
+      var f=d.fields||{};
+      total=total+num(f.price);
+      profit=profit+num(f.profit);
+      comm=comm+num(f.commission);
+      if(str(f.who)=='worker'){wTotal=wTotal+num(f.price);}else{oTotal=oTotal+num(f.price);}
+      lines=lines+str(f.name)+' - '+num(f.price)+' جنيه - '+(str(f.who)=='worker'?'العامل':'المالك')+'<br>';
+    });
+    var expTotal=0;
+    edocs.forEach(function(d){expTotal=expTotal+num((d.fields||{}).amount);});
+    var net=profit-comm-expTotal;
+    document.getElementById('cloud').innerHTML=
+    '<b>كل المحل من السحابة</b><br>عمليات بيع: '+docs.length+
+    '<br>بيع العامل: '+wTotal+' جنيه<br>بيع المالك: '+oTotal+' جنيه'+
+    '<br>إجمالي البيع: '+total+' جنيه<br>إجمالي الربح: '+profit+' جنيه'+
+    '<br>نسبة العامل: '+comm+' جنيه<br>المصروفات: '+expTotal+' جنيه'+
+    '<br><b>الصافي للمالك: '+net+' جنيه</b><hr>'+lines;
+    sm.textContent='تم الجلب بنجاح';
+  }).catch(function(err){
+    sm.textContent='الجلب فشل: '+err.message;
+  });
+}
 document.getElementById('wBtn').onclick=function(){setMode('worker');};
 document.getElementById('oBtn').onclick=function(){setMode('owner');};
 document.getElementById('svcBtn').onclick=addService;
 document.getElementById('expBtn').onclick=addExpense;
 document.getElementById('addBtn').onclick=addProduct;
 document.getElementById('syncBtn').onclick=syncNow;
+document.getElementById('fetchBtn').onclick=fetchCloud;
 document.getElementById('svcQty').oninput=svcCalc;
 document.getElementById('svcPrice').oninput=svcCalc;
 document.getElementById('svcCost').oninput=svcCalc;
