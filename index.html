@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة أخو التيمان</title>
+<style>
+body{font-family:sans-serif;background:#2b1055;color:#fff;text-align:center;padding:30px 16px}
+h1{color:#f5c542}
+button{display:block;width:100%;padding:18px;margin:14px 0;font-size:20px;border:0;border-radius:14px;background:#f5c542;color:#2b1055;font-weight:bold}
+.card{background:#fff;color:#222;border-radius:16px;padding:20px;margin-top:20px}
+</style>
+</head>
+<body>
+<h1>مكتبة أخو التيمان</h1>
+<p>أدوات مكتبية - تصوير وطباعة - هدايا</p>
+<button onclick="بيع('المالك')">بيع سريع - المالك</button>
+<button onclick="بيع('العامل')">بيع سريع - العامل</button>
+<div class="card">
+<h3>عمليات اليوم المحفوظة في التلفون</h3>
+<p id="عدد">0 عملية</p>
+</div>
+<script>
+let عمليات = JSON.parse(localStorage.getItem('عمليات') || '[]');
+function عرض(){ document.getElementById('عدد').textContent = عمليات.length + ' عملية'; }
+function بيع(منو){
+  عمليات.push({منو:منو, وقت:new Date().toISOString()});
+  localStorage.setItem('عمليات', JSON.stringify(عمليات));
+  عرض();
+  alert('اتحفظت عملية ' + منو + ' في التلفون');
+}
+عرض();
+</script>
+</body>
+</html>
