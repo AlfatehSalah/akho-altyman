@@ -3,44 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختبار الدخول</title>
+<title>مكتبة أخو التيمان</title>
 <style>
-body{font-family:sans-serif;background:#2b1055;color:#fff;text-align:center;padding:30px}
-input{width:100%;padding:14px;margin:8px 0;font-size:17px;border-radius:10px;border:0;box-sizing:border-box}
-button{width:100%;padding:16px;font-size:19px;border:0;border-radius:12px;background:#f5c542;color:#2b1055;font-weight:bold}
-#m{font-size:18px;font-weight:bold}
+body{font-family:sans-serif;background:#2b1055;color:#fff;text-align:center;padding:20px 14px}
+h1{color:#f5c542}
+.mode{display:flex;gap:10px}
+.mode button{flex:1;padding:14px;font-size:18px;border:2px solid #f5c542;border-radius:12px;background:transparent;color:#fff;font-weight:bold}
+.mode button.on{background:#f5c542;color:#2b1055}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.item{background:#fff;color:#222;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:bold}
+.item small{display:block;color:#666;margin-top:6px}
+.card{background:#fff;color:#222;border-radius:16px;padding:16px;margin-top:16px;text-align:right}
+.card input,.card select{width:100%;padding:12px;margin:6px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+.card button{width:100%;padding:14px;font-size:18px;border:0;border-radius:12px;background:#2b1055;color:#f5c542;font-weight:bold;margin-top:8px}
+#msg{color:#7CFC9A;font-weight:bold;min-height:24px}
+#syncBtn{background:#f5c542;color:#2b1055}
 </style>
 </head>
 <body>
-<h2>اختبار تسجيل الدخول</h2>
+<h1>مكتبة أخو التيمان</h1>
+<div class="card"><b>تسجيل الدخول</b>
 <input id="email" type="email" placeholder="الإيميل">
 <input id="password" type="password" placeholder="كلمة السر">
-<button id="b">دخول</button>
-<p id="m">لسه ما ضغطت</p>
+<button id="loginBtn">دخول</button><p id="loginMsg"></p></div>
+<div class="mode">
+<button id="wBtn" class="on">بيع العامل</button>
+<button id="oBtn">بيع المالك</button></div>
+<p id="modeNote">مبيعات العامل: عندو 20% من الربح</p>
+<div class="grid" id="grid"></div>
+<p id="msg"></p>
+<div class="card"><b>تصوير وطباعة وهدايا</b>
+<select id="svcType"><option>تصوير أبيض وأسود</option><option>تصوير ملون</option><option>طباعة</option><option>تغليف هدية</option><option>خدمة أخرى</option></select>
+<input id="svcQty" type="number" placeholder="عدد الصفحات">
+<input id="svcPrice" type="number" placeholder="سعر الصفحة للزبون">
+<input id="svcCost" type="number" placeholder="تكلفة الصفحة عليك">
+<p id="svcTotal">الإجمالي: 0</p>
+<button id="svcBtn">تسجيل الخدمة</button></div>
+<div class="card"><b>مصروفات المحل</b>
+<select id="expType"><option>كهرباء</option><option>مواصلات</option><option>إيجار</option><option>حبر وورق</option><option>صيانة</option><option>أخرى</option></select>
+<input id="expAmount" type="number" placeholder="المبلغ">
+<input id="expNote" placeholder="ملاحظة">
+<button id="expBtn">إضافة مصروف</button></div>
+<div class="card" id="summary"></div>
+<div class="card">
+<button id="syncBtn">مزامنة الآن - رفع</button>
+<button id="fetchBtn">جلب من السحابة</button>
+<p id="syncMsg"></p><div id="cloud"></div></div>
+<div class="card"><b>إضافة صنف</b>
+<input id="pName" placeholder="اسم الصنف">
+<input id="pCost" type="number" placeholder="التكلفة">
+<input id="pPrice" type="number" placeholder="سعر البيع">
+<input id="pStock" type="number" placeholder="الكمية">
+<button id="addBtn">إضافة الصنف</button></div>
 <script>
-document.getElementById('b').onclick=function(){
-  var m=document.getElementById('m');
-  m.textContent='الزر اشتغل، جاري الاتصال...';
-  fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyAGdBSxW5p44UqCp-7XITiC3rNnQi3hv9Y',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({
-      email:document.getElementById('email').value.trim(),
-      password:document.getElementById('password').value,
-      returnSecureToken:true
-    })
-  }).then(function(r){return r.json();}).then(function(d){
-    if(d.idToken){
-      localStorage.setItem('refreshToken',d.refreshToken);
-      localStorage.setItem('loginEmail',d.email);
-      m.textContent='نجح الدخول: '+d.email;
-    }else{
-      m.textContent='رفض الدخول: '+JSON.stringify(d.error);
-    }
-  }).catch(function(e){
-    m.textContent='خطأ اتصال: '+e.message;
-  });
-};
+var mode='worker',KEY='AIzaSyAGdBSxW5p44UqCp-7XITiC3rNnQi3hv9Y';
+var FB='https://firestore.googleapis.com/v1/projects/akho-altyman/databases/(default)/documents/';
+function $(id){return document.getElementById(id);}
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))||f;}catch(e){return f;}}
+var products=load('products',[{id:1,name:'قلم أزرق',cost:1000,price:1500,stock:50},{id:2,name:'دفتر 100 ورقة',cost:1500,price:2000,stock:40},{id:3,name:'ورق A4 رزمة',cost:8000,price:10000,stock:10},{id:4,name:'مسطرة',cost:500,price:800,stock:30},{id:5,name:'ممحاة',cost:300,price:500,stock:60},{id:6,name:'ملف بلاستيك',cost:700,price:1000,stock:25}]);
+var sales=load('sales',[]),expenses=load('expenses',[]);
+function save(){localStorage.setItem('products',JSON.stringify(products));localStorage.setItem('sales',JSON.stringify(sales));localStorage.setItem('expenses',JSON.stringify(expenses));}
+function render(){
+ var g='',t=0,p=0,c=0,u=0,e=0;
+ products.forEach(function(x){g+='<button class="item" onclick="sell('+x.id+')">'+x.name+'<small>'+x.price+' جنيه - باقي '+x.stock+'</small></button>';});
+ $('grid').innerHTML=g;
+ sales.forEach(function(s){t+=s.price;p+=s.profit;c+=s.commission;if(!s.synced)u++;});
+ expenses.forEach(function(x){e+=x.amount;if(!x.synced)u++;});
+ $('summary').innerHTML='<b>ملخص هذا التلفون</b><br>عمليات بيع: '+sales.length+'<br>إجمالي البيع: '+t+'<br>الربح: '+p+'<br>نسبة العامل: '+c+'<br>المصروفات: '+e+'<br><b>الصافي للمالك: '+(p-c-e)+'</b><br>لسه ما اتزامنت: '+u;
+}
+function setMode(m){mode=m;$('wBtn').className=m=='worker'?'on':'';$('oBtn').className=m=='owner'?'on':'';$('modeNote').textContent=m=='worker'?'مبيعات العامل: عندو 20% من الربح':'مبيعات المالك: لا نسبة للعامل';}
+function sell(id){var p=products.filter(function(x){return x.id==id;})[0];if(!p||p.stock<=0){$('msg').textContent='خلص من المخزون';return;}p.stock--;var pr=p.price-p.cost;sales.push({name:p.name,price:p.price,profit:pr,who:mode,commission:mode=='worker'?pr*0.2:0,time:new Date().toISOString(),synced:false});save();render();$('msg').textContent='اتباع '+p.name+' بـ '+p.price;}
+function svcCalc(){var q=+$('svcQty').value||0,pr=+$('svcPrice').value||0,co=+$('svcCost').value||0;$('svcTotal').textContent='الإجمالي: '+(q*pr)+' - الربح: '+(q*(pr-co));return[q,pr,co];}
+function addService(){var v=svcCalc();if(!v[0]||!v[1]){$('msg').textContent='دخل العدد والسعر';return;}var pr=v[0]*(v[1]-v[2]);sales.push({name:$('svcType').value,price:v[0]*v[1],profit:pr,who:mode,commission:mode=='worker'?pr*0.2:0,time:new Date().toISOString(),synced:false});save();render();$('msg').textContent='اتسجلت الخدمة بـ '+(v[0]*v[1]);}
+function addExpense(){var a=+$('expAmount').value||0;if(!a){$('msg').textContent='دخل المبلغ';return;}expenses.push({type:$('expType').value,amount:a,note:$('expNote').value,time:new Date().toISOString(),synced:false});save();render();$('msg').textContent='اتسجل مصروف '+a;}
+function addProduct(){var n=$('pName').value.trim(),pr=+$('pPrice').value||0;if(!n||!pr){$('msg').textContent='دخل الاسم والسعر';return;}products.push({id:Date.now(),name:n,cost:+$('pCost').value||0,price:pr,stock:+$('pStock').value||0});save();render();$('msg').textContent='اتضاف '+n;}
+function login(){$('loginMsg').textContent='جاري الدخول...';fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value,returnSecureToken:true})}).then(function(r){return r.json();}).then(function(d){if(d.idToken){localStorage.setItem('refreshToken',d.refreshToken);localStorage.setItem('loginEmail',d.email);$('loginMsg').textContent='تم الدخول: '+d.email;}else{$('loginMsg').textContent='فشل الدخول، راجع كلمة السر';}}).catch(function(e){$('loginMsg').textContent='خطأ: '+e.message;});}
+function token(){var rt=localStorage.getItem('refreshToken');if(!rt)return Promise.reject(new Error('سجل دخول أول'));return fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)}).then(function(r){return r.json();}).then(function(d){if(d.id_token)return d.id_token;throw new Error('سجل دخول تاني');});}
+function post(t,col,f){return fetch(FB+col,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:f})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+function syncNow(){$('syncMsg').textContent='جاري المزامنة...';token().then(function(t){var j=[];sales.forEach(function(s){if(!s.synced)j.push(post(t,'sales',{name:{stringValue:s.name},price:{doubleValue:s.price},profit:{doubleValue:s.profit},who:{stringValue:s.who},commission:{doubleValue:s.commission},time:{stringValue:s.time}}).then(function(){s.synced=true;}));});expenses.forEach(function(e){if(!e.synced)j.push(post(t,'expenses',{type:{stringValue:e.type},amount:{doubleValue:e.amount},note:{stringValue:e.note||''},time:{stringValue:e.time}}).then(function(){e.synced=true;}));});if(!j.length){$('syncMsg').textContent='ما في جديد';return;}return Promise.all(j).then(function(){save();render();$('syncMsg').textContent='تمت مزامنة '+j.length+' عملية';});}).catch(function(e){save();render();$('syncMsg').textContent='فشلت: '+e.message;});}
+function num(f){return f?Number(f.doubleValue||f.integerValue||0):0;}
+function str(f){return f?f.stringValue||'':'';}
+function fetchCloud(){$('syncMsg').textContent='جاري الجلب...';token().then(function(t){var h={'Authorization':'Bearer '+t};return Promise.all([fetch(FB+'sales?pageSize=1000',{headers:h}).then(function(r){return r.json();}),fetch(FB+'expenses?pageSize=1000',{headers:h}).then(function(r){return r.json();})]);}).then(function(res){var d=res[0].documents||[],ed=res[1].documents||[],t=0,p=0,c=0,w=0,o=0,e=0,lines='';d.forEach(function(x){var f=x.fields||{};t+=num(f.price);p+=num(f.profit);c+=num(f.commission);if(str(f.who)=='worker')w+=num(f.price);else o+=num(f.price);lines+=str(f.name)+' - '+num(f.price)+' - '+(str(f.who)=='worker'?'العامل':'المالك')+'<br>';});ed.forEach(function(x){e+=num((x.fields||{}).amount);});$('cloud').innerHTML='<b>كل المحل من السحابة</b><br>بيع العامل: '+w+'<br>بيع المالك: '+o+'<br>الإجمالي: '+t+'<br>الربح: '+p+'<br>نسبة العامل: '+c+'<br>المصروفات: '+e+'<br><b>الصافي: '+(p-c-e)+'</b><hr>'+lines;$('syncMsg').textContent='تم الجلب';}).catch(function(e){$('syncMsg').textContent='فشل الجلب: '+e.message;});}
+$('loginBtn').onclick=login;
+$('wBtn').onclick=function(){setMode('worker');};
+$('oBtn').onclick=function(){setMode('owner');};
+$('svcBtn').onclick=addService;$('expBtn').onclick=addExpense;
+$('addBtn').onclick=addProduct;$('syncBtn').onclick=syncNow;
+$('fetchBtn').onclick=fetchCloud;
+$('svcQty').oninput=svcCalc;$('svcPrice').oninput=svcCalc;$('svcCost').oninput=svcCalc;
+var em=localStorage.getItem('loginEmail');if(em)$('loginMsg').textContent='مسجل دخول: '+em;
+render();
 </script>
 </body>
 </html>
