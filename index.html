@@ -57,7 +57,7 @@ h1{color:#f5c542}
 <input id="pStock" type="number" placeholder="الكمية">
 <button id="addBtn">إضافة الصنف</button></div>
 <div class="card"><b>بداية نظيفة</b>
-<button id="clearBtn">مسح بيانات التجربة من التلفون والسحابة</button>
+<button id="clearBtn">مسح كل بيانات التجربة</button>
 <p id="clearMsg"></p></div>
 <script>
 var mode='worker',KEY='AIzaSyAGdBSxW5p44UqCp-7XITiC3rNnQi3hv9Y';
@@ -73,7 +73,7 @@ function render(){
  products.forEach(function(x){g+='<button class="item" onclick="sell('+x.id+')">'+x.name+'<small>سعر مقترح '+x.price+' - باقي '+x.stock+'</small></button>';});
  $('grid').innerHTML=g;
  sales.forEach(function(s){t+=s.price;p+=s.profit;c+=s.commission;if(!s.synced)u++;});
- expenses.forEach(function(x){e+=x.amount;if(!x.synced)u++;});
+ expenses.forEach(function(x){e+=x.amount;if(!s.synced)u++;});
  $('summary').innerHTML='<b>ملخص هذا التلفون</b><br>عمليات بيع: '+sales.length+'<br>إجمالي البيع: '+t+'<br>الربح: '+p+'<br>نسبة العامل: '+c+'<br>المصروفات: '+e+'<br><b>الصافي للمالك: '+(p-c-e)+'</b><br>لسه ما اتزامنت: '+u;
 }
 function setMode(m){mode=m;$('wBtn').className=m=='worker'?'on':'';$('oBtn').className=m=='owner'?'on':'';$('modeNote').textContent=m=='worker'?'مبيعات العامل: عندو 20% من الربح':'مبيعات المالك: لا نسبة للعامل';}
@@ -101,7 +101,7 @@ function num(f){return f?Number(f.doubleValue||f.integerValue||0):0;}
 function str(f){return f?f.stringValue||'':'';}
 function fetchCloud(){$('syncMsg').textContent='جاري الجلب...';token().then(function(t){var h={'Authorization':'Bearer '+t};return Promise.all([fetch(FB+'sales?pageSize=1000',{headers:h}).then(function(r){return r.json();}),fetch(FB+'expenses?pageSize=1000',{headers:h}).then(function(r){return r.json();})]);}).then(function(res){var d=res[0].documents||[],ed=res[1].documents||[],t=0,p=0,c=0,w=0,o=0,e=0,lines='';d.forEach(function(x){var f=x.fields||{};t+=num(f.price);p+=num(f.profit);c+=num(f.commission);if(str(f.who)=='worker')w+=num(f.price);else o+=num(f.price);lines+=str(f.name)+' - '+num(f.price)+' - '+(str(f.who)=='worker'?'العامل':'المالك')+'<br>';});ed.forEach(function(x){e+=num((x.fields||{}).amount);});$('cloud').innerHTML='<b>كل المحل من السحابة</b><br>بيع العامل: '+w+'<br>بيع المالك: '+o+'<br>الإجمالي: '+t+'<br>الربح: '+p+'<br>نسبة العامل: '+c+'<br>المصروفات: '+e+'<br><b>الصافي: '+(p-c-e)+'</b><hr>'+lines;$('syncMsg').textContent='تم الجلب';}).catch(function(e){$('syncMsg').textContent='فشل الجلب: '+e.message;});}
 function clearAll(){
- if(!confirm('متأكد؟ حيتمسح كل البيع والمصروفات من التلفون والسحابة'))return;
+ if(!confirm('متأكد؟ حيتمسح كل شيء: الأصناف والبيع والمصروفات'))return;
  $('clearMsg').textContent='جاري المسح...';
  token().then(function(t){
   var h={'Authorization':'Bearer '+t};
@@ -113,9 +113,9 @@ function clearAll(){
    return Promise.all(jobs);
   });
  }).then(function(){
-  sales=[];expenses=[];save();render();
+  products=[];sales=[];expenses=[];save();render();
   $('cloud').innerHTML='';
-  $('clearMsg').textContent='اتمسحت بيانات التجربة، ابدأ نضيف';
+  $('clearMsg').textContent='اتمسح كل شيء، ابدأ نضيف';
  }).catch(function(e){$('clearMsg').textContent='المسح فشل: '+e.message;});
 }
 $('loginBtn').onclick=login;
