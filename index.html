@@ -47,8 +47,10 @@ h1{color:#f5c542}
 <button id="expBtn">إضافة مصروف</button></div>
 <div class="card" id="summary"></div>
 <div class="card">
-<button id="syncBtn">مزامنة الآن - رفع</button>
+<button id="syncBtn">مزامنة الآن - رفع البيع</button>
 <button id="fetchBtn">جلب من السحابة</button>
+<button id="upProdBtn">رفع الأصناف للسحابة</button>
+<button id="downProdBtn">جلب الأصناف من السحابة</button>
 <p id="syncMsg"></p><div id="cloud"></div></div>
 <div class="card"><b>إضافة صنف جديد</b>
 <input id="pName" placeholder="اسم الصنف">
@@ -73,7 +75,7 @@ function render(){
  products.forEach(function(x){g+='<button class="item" onclick="sell('+x.id+')">'+x.name+'<small>سعر مقترح '+x.price+' - باقي '+x.stock+'</small></button>';});
  $('grid').innerHTML=g;
  sales.forEach(function(s){t+=s.price;p+=s.profit;c+=s.commission;if(!s.synced)u++;});
- expenses.forEach(function(x){e+=x.amount;if(!s.synced)u++;});
+ expenses.forEach(function(x){e+=x.amount;if(!x.synced)u++;});
  $('summary').innerHTML='<b>ملخص هذا التلفون</b><br>عمليات بيع: '+sales.length+'<br>إجمالي البيع: '+t+'<br>الربح: '+p+'<br>نسبة العامل: '+c+'<br>المصروفات: '+e+'<br><b>الصافي للمالك: '+(p-c-e)+'</b><br>لسه ما اتزامنت: '+u;
 }
 function setMode(m){mode=m;$('wBtn').className=m=='worker'?'on':'';$('oBtn').className=m=='owner'?'on':'';$('modeNote').textContent=m=='worker'?'مبيعات العامل: عندو 20% من الربح':'مبيعات المالك: لا نسبة للعامل';}
@@ -88,14 +90,18 @@ function sell(id){
  var pr=price-p.cost;
  sales.push({name:p.name,price:price,profit:pr,who:mode,commission:mode=='worker'?pr*0.2:0,time:new Date().toISOString(),synced:false});
  save();render();$('msg').textContent='اتباع '+p.name+' بـ '+price;
+ token().then(function(t){return patchProduct(t,p);}).catch(function(){});
 }
 function svcCalc(){var q=+$('svcQty').value||0,pr=+$('svcPrice').value||0,co=+$('svcCost').value||0;$('svcTotal').textContent='الإجمالي: '+(q*pr)+' - الربح: '+(q*(pr-co));return[q,pr,co];}
 function addService(){var v=svcCalc();if(!v[0]||!v[1]){$('msg').textContent='دخل العدد والسعر';return;}var pr=v[0]*(v[1]-v[2]);sales.push({name:$('svcType').value,price:v[0]*v[1],profit:pr,who:mode,commission:mode=='worker'?pr*0.2:0,time:new Date().toISOString(),synced:false});save();render();$('msg').textContent='اتسجلت الخدمة بـ '+(v[0]*v[1]);}
 function addExpense(){var a=+$('expAmount').value||0;if(!a){$('msg').textContent='دخل المبلغ';return;}expenses.push({type:$('expType').value,amount:a,note:$('expNote').value,time:new Date().toISOString(),synced:false});save();render();$('msg').textContent='اتسجل مصروف '+a;}
-function addProduct(){var n=$('pName').value.trim(),pr=+$('pPrice').value||0;if(!n||!pr){$('msg').textContent='دخل الاسم والسعر';return;}products.push({id:Date.now(),name:n,cost:+$('pCost').value||0,price:pr,stock:+$('pStock').value||0});save();render();$('msg').textContent='اتضاف '+n;$('pName').value='';$('pCost').value='';$('pPrice').value='';$('pStock').value='';}
+function addProduct(){var n=$('pName').value.trim(),pr=+$('pPrice').value||0;if(!n||!pr){$('msg').textContent='دخل الاسم والسعر';return;}products.push({id:Date.now(),name:n,cost:+$('pCost').value||0,price:pr,stock:+$('pStock').value||0});save();render();$('msg').textContent='اتضاف '+n+'، ما تنسى ترفع الأصناف';$('pName').value='';$('pCost').value='';$('pPrice').value='';$('pStock').value='';}
 function login(){$('loginMsg').textContent='جاري الدخول...';fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value,returnSecureToken:true})}).then(function(r){return r.json();}).then(function(d){if(d.idToken){localStorage.setItem('refreshToken',d.refreshToken);localStorage.setItem('loginEmail',d.email);$('loginMsg').textContent='تم الدخول: '+d.email;}else{$('loginMsg').textContent='فشل الدخول، راجع كلمة السر';}}).catch(function(e){$('loginMsg').textContent='خطأ: '+e.message;});}
 function token(){var rt=localStorage.getItem('refreshToken');if(!rt)return Promise.reject(new Error('سجل دخول أول'));return fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)}).then(function(r){return r.json();}).then(function(d){if(d.id_token)return d.id_token;throw new Error('سجل دخول تاني');});}
 function post(t,col,f){return fetch(FB+col,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:f})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+function patchProduct(t,p){return fetch(FB+'products/'+p.id,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:{name:{stringValue:p.name},cost:{doubleValue:p.cost},price:{doubleValue:p.price},stock:{doubleValue:p.stock}}})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
+function upProducts(){$('syncMsg').textContent='جاري رفع الأصناف...';token().then(function(t){return Promise.all(products.map(function(p){return patchProduct(t,p);}));}).then(function(){$('syncMsg').textContent='اترفعت '+products.length+' صنف';}).catch(function(e){$('syncMsg').textContent='فشل الرفع: '+e.message;});}
+function downProducts(){$('syncMsg').textContent='جاري جلب الأصناف...';token().then(function(t){return fetch(FB+'products?pageSize=1000',{headers:{'Authorization':'Bearer '+t}}).then(function(r){return r.json();});}).then(function(res){products=(res.documents||[]).map(function(d){var f=d.fields||{};return{id:Number(d.name.split('/').pop()),name:str(f.name),cost:num(f.cost),price:num(f.price),stock:num(f.stock)};});save();render();$('syncMsg').textContent='وصلت '+products.length+' صنف من السحابة';}).catch(function(e){$('syncMsg').textContent='فشل الجلب: '+e.message;});}
 function syncNow(){$('syncMsg').textContent='جاري المزامنة...';token().then(function(t){var j=[];sales.forEach(function(s){if(!s.synced)j.push(post(t,'sales',{name:{stringValue:s.name},price:{doubleValue:s.price},profit:{doubleValue:s.profit},who:{stringValue:s.who},commission:{doubleValue:s.commission},time:{stringValue:s.time}}).then(function(){s.synced=true;}));});expenses.forEach(function(e){if(!e.synced)j.push(post(t,'expenses',{type:{stringValue:e.type},amount:{doubleValue:e.amount},note:{stringValue:e.note||''},time:{stringValue:e.time}}).then(function(){e.synced=true;}));});if(!j.length){$('syncMsg').textContent='ما في جديد';return;}return Promise.all(j).then(function(){save();render();$('syncMsg').textContent='تمت مزامنة '+j.length+' عملية';});}).catch(function(e){save();render();$('syncMsg').textContent='فشلت: '+e.message;});}
 function num(f){return f?Number(f.doubleValue||f.integerValue||0):0;}
 function str(f){return f?f.stringValue||'':'';}
@@ -105,11 +111,9 @@ function clearAll(){
  $('clearMsg').textContent='جاري المسح...';
  token().then(function(t){
   var h={'Authorization':'Bearer '+t};
-  return Promise.all([fetch(FB+'sales?pageSize=1000',{headers:h}).then(function(r){return r.json();}),fetch(FB+'expenses?pageSize=1000',{headers:h}).then(function(r){return r.json();})]).then(function(res){
+  return Promise.all(['sales','expenses','products'].map(function(c){return fetch(FB+c+'?pageSize=1000',{headers:h}).then(function(r){return r.json();});})).then(function(res){
    var jobs=[];
-   (res[0].documents||[]).concat(res[1].documents||[]).forEach(function(d){
-    jobs.push(fetch('https://firestore.googleapis.com/v1/'+d.name,{method:'DELETE',headers:h}));
-   });
+   res.forEach(function(r){(r.documents||[]).forEach(function(d){jobs.push(fetch('https://firestore.googleapis.com/v1/'+d.name,{method:'DELETE',headers:h}));});});
    return Promise.all(jobs);
   });
  }).then(function(){
@@ -124,6 +128,7 @@ $('oBtn').onclick=function(){setMode('owner');};
 $('svcBtn').onclick=addService;$('expBtn').onclick=addExpense;
 $('addBtn').onclick=addProduct;$('syncBtn').onclick=syncNow;
 $('fetchBtn').onclick=fetchCloud;$('clearBtn').onclick=clearAll;
+$('upProdBtn').onclick=upProducts;$('downProdBtn').onclick=downProducts;
 $('svcQty').oninput=svcCalc;$('svcPrice').oninput=svcCalc;$('svcCost').oninput=svcCalc;
 var em=localStorage.getItem('loginEmail');if(em)$('loginMsg').textContent='مسجل دخول: '+em;
 render();
