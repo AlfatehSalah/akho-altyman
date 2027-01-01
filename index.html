@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مكتبة أخو التيمان</title>
 <style>
-body{font-family:sans-serif;background:#2b1055;color:#fff;text-align:center;padding:20px 14px}
-h1{color:#f5c542}
+body{font-family:sans-serif;background:#2b1055;color:#fff;text-align:center;padding:18px 14px;margin:0}
+h1{color:#f5c542;margin:6px 0 0;font-size:30px}
+.slogan{color:#e8dcff;margin:4px 0 14px}
+#net{background:#7a1f1f;border-radius:10px;padding:10px;font-weight:bold;display:none}
+#net.on{background:#14532d;display:block}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.menu button{background:#fff;color:#2b1055;border:0;border-radius:16px;padding:24px 8px;font-size:19px;font-weight:bold}
+.menu button span{display:block;font-size:30px;margin-bottom:8px}
+.screen{display:none;text-align:right}
+.screen.show{display:block}
+.back{background:#f5c542;color:#2b1055;border:0;border-radius:10px;padding:10px 18px;font-size:16px;font-weight:bold;margin:10px 0}
+h2{color:#f5c542;text-align:center}
 .mode{display:flex;gap:10px}
 .mode button{flex:1;padding:14px;font-size:18px;border:2px solid #f5c542;border-radius:12px;background:transparent;color:#fff;font-weight:bold}
 .mode button.on{background:#f5c542;color:#2b1055}
@@ -16,51 +26,109 @@ h1{color:#f5c542}
 .card{background:#fff;color:#222;border-radius:16px;padding:16px;margin-top:16px;text-align:right}
 .card input,.card select{width:100%;padding:12px;margin:6px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 .card button{width:100%;padding:14px;font-size:18px;border:0;border-radius:12px;background:#2b1055;color:#f5c542;font-weight:bold;margin-top:8px}
-#msg{color:#7CFC9A;font-weight:bold;min-height:24px}
-#syncBtn{background:#f5c542;color:#2b1055}
+#msg{color:#7CFC9A;font-weight:bold;min-height:24px;text-align:center}
+.gold{background:#f5c542!important;color:#2b1055!important}
+.green{background:#128c4a!important;color:#fff!important}
 #clearBtn{background:#b00020;color:#fff}
+.row{border-bottom:1px solid #eee;padding:8px 0}
 </style>
 </head>
 <body>
 <h1>مكتبة أخو التيمان</h1>
+<p class="slogan">كل ما تحتاجه في مكان واحد</p>
+<div id="net"></div>
+
+<div id="home" class="screen show">
+<div class="menu">
+<button onclick="go('salesScr')"><span>🛒</span>المبيعات</button>
+<button onclick="go('stockScr')"><span>📦</span>المخزون</button>
+<button onclick="go('svcScr')"><span>🖨️</span>تصوير وطباعة وهدايا</button>
+<button onclick="go('expScr')"><span>💸</span>المصروفات</button>
+<button onclick="go('repScr')"><span>📊</span>التقارير</button>
+<button onclick="go('closeScr')"><span>🌙</span>إغلاق اليوم والمزامنة</button>
+</div>
 <div class="card"><b>تسجيل الدخول</b>
 <input id="email" type="email" placeholder="الإيميل">
 <input id="password" type="password" placeholder="كلمة السر">
 <button id="loginBtn">دخول</button><p id="loginMsg"></p></div>
+<p>إدارة: الفاتح صلاح عبد الرحمن</p>
+</div>
+
+<div id="salesScr" class="screen">
+<button class="back" onclick="go('home')">رجوع</button>
+<h2>المبيعات</h2>
 <div class="mode">
 <button id="wBtn" class="on">بيع العامل</button>
 <button id="oBtn">بيع المالك</button></div>
-<p id="modeNote">مبيعات العامل: عندو 20% من الربح</p>
+<p id="modeNote" style="text-align:center">مبيعات العامل: عندو 20% من الربح</p>
 <div class="grid" id="grid"></div>
 <p id="msg"></p>
-<div class="card"><b>تصوير وطباعة وهدايا</b>
-<select id="svcType"><option>تصوير أبيض وأسود</option><option>تصوير ملون</option><option>طباعة</option><option>تغليف هدية</option><option>خدمة أخرى</option></select>
-<input id="svcQty" type="number" placeholder="عدد الصفحات">
-<input id="svcPrice" type="number" placeholder="سعر الصفحة للزبون">
-<input id="svcCost" type="number" placeholder="تكلفة الصفحة عليك">
-<p id="svcTotal">الإجمالي: 0</p>
-<button id="svcBtn">تسجيل الخدمة</button></div>
-<div class="card"><b>مصروفات المحل</b>
-<select id="expType"><option>كهرباء</option><option>مواصلات</option><option>إيجار</option><option>حبر وورق</option><option>صيانة</option><option>أخرى</option></select>
-<input id="expAmount" type="number" placeholder="المبلغ">
-<input id="expNote" placeholder="ملاحظة">
-<button id="expBtn">إضافة مصروف</button></div>
-<div class="card" id="summary"></div>
-<div class="card">
-<button id="syncBtn">مزامنة الآن - رفع البيع</button>
-<button id="fetchBtn">جلب من السحابة</button>
-<button id="upProdBtn">رفع الأصناف للسحابة</button>
-<button id="downProdBtn">جلب الأصناف من السحابة</button>
-<p id="syncMsg"></p><div id="cloud"></div></div>
+</div>
+
+<div id="stockScr" class="screen">
+<button class="back" onclick="go('home')">رجوع</button>
+<h2>المخزون</h2>
+<div class="card" id="stockList"></div>
 <div class="card"><b>إضافة صنف جديد</b>
 <input id="pName" placeholder="اسم الصنف">
 <input id="pCost" type="number" placeholder="التكلفة الحالية">
 <input id="pPrice" type="number" placeholder="سعر البيع المقترح">
 <input id="pStock" type="number" placeholder="الكمية">
-<button id="addBtn">إضافة الصنف</button></div>
+<button id="addBtn">إضافة الصنف</button>
+<button id="upProdBtn" class="gold">رفع الأصناف للسحابة</button>
+<button id="downProdBtn">جلب الأصناف من السحابة</button>
+<p id="stockMsg"></p></div>
+</div>
+
+<div id="svcScr" class="screen">
+<button class="back" onclick="go('home')">رجوع</button>
+<h2>تصوير وطباعة وهدايا</h2>
+<div class="mode">
+<button id="wBtn2" class="on">بيع العامل</button>
+<button id="oBtn2">بيع المالك</button></div>
+<div class="card">
+<select id="svcType"><option>تصوير أبيض وأسود</option><option>تصوير ملون</option><option>طباعة</option><option>تغليف هدية</option><option>خدمة أخرى</option></select>
+<input id="svcQty" type="number" placeholder="عدد الصفحات">
+<input id="svcPrice" type="number" placeholder="سعر الصفحة للزبون">
+<input id="svcCost" type="number" placeholder="تكلفة الصفحة عليك">
+<p id="svcTotal">الإجمالي: 0</p>
+<button id="svcBtn">تسجيل الخدمة</button>
+<p id="svcMsg"></p></div>
+</div>
+
+<div id="expScr" class="screen">
+<button class="back" onclick="go('home')">رجوع</button>
+<h2>مصروفات المحل</h2>
+<div class="card">
+<select id="expType"><option>كهرباء</option><option>مواصلات</option><option>إيجار</option><option>حبر وورق</option><option>صيانة</option><option>أخرى</option></select>
+<input id="expAmount" type="number" placeholder="المبلغ">
+<input id="expNote" placeholder="ملاحظة">
+<button id="expBtn">إضافة مصروف</button>
+<p id="expMsg"></p></div>
+</div>
+
+<div id="repScr" class="screen">
+<button class="back" onclick="go('home')">رجوع</button>
+<h2>التقارير</h2>
+<div class="card" id="summary"></div>
+<div class="card">
+<button id="fetchBtn" class="gold">جلب تقرير كل المحل من السحابة</button>
+<p id="repMsg"></p><div id="cloud"></div></div>
+</div>
+
+<div id="closeScr" class="screen">
+<button class="back" onclick="go('home')">رجوع</button>
+<h2>إغلاق اليوم والمزامنة</h2>
+<div class="card" id="closeInfo"></div>
+<div class="card">
+<button id="syncBtn" class="gold">إغلاق اليوم والمزامنة الآن</button>
+<button id="waBtn" class="green">إرسال نسخة احتياطية واتساب</button>
+<p id="syncMsg"></p></div>
 <div class="card"><b>بداية نظيفة</b>
 <button id="clearBtn">مسح كل بيانات التجربة</button>
 <p id="clearMsg"></p></div>
+</div>
+
 <script>
 var mode='worker',KEY='AIzaSyAGdBSxW5p44UqCp-7XITiC3rNnQi3hv9Y';
 var FB='https://firestore.googleapis.com/v1/projects/akho-altyman/databases/(default)/documents/';
@@ -69,16 +137,23 @@ function load(k,f){try{return JSON.parse(localStorage.getItem(k))||f;}catch(e){r
 var products=load('products',[]);
 var sales=load('sales',[]),expenses=load('expenses',[]);
 function save(){localStorage.setItem('products',JSON.stringify(products));localStorage.setItem('sales',JSON.stringify(sales));localStorage.setItem('expenses',JSON.stringify(expenses));}
+function go(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('show');});$(id).classList.add('show');render();window.scrollTo(0,0);}
+function netCheck(){var n=$('net');if(navigator.onLine){n.className='on';n.textContent='متصل بالإنترنت، المزامنة متاحة';}else{n.className='';n.style.display='block';n.textContent='غير متصل بالإنترنت، سيتم الحفظ محلياً حتى عودة الاتصال';}}
+window.addEventListener('online',netCheck);window.addEventListener('offline',netCheck);
+function totals(){var t=0,p=0,c=0,u=0,e=0;sales.forEach(function(s){t+=s.price;p+=s.profit;c+=s.commission;if(!s.synced)u++;});expenses.forEach(function(x){e+=x.amount;if(!x.synced)u++;});return{t:t,p:p,c:c,u:u,e:e};}
 function render(){
- var g='',t=0,p=0,c=0,u=0,e=0;
- if(!products.length)g='<p>لسه ما في أصناف، ضيف أول صنف من تحت</p>';
+ var g='';
+ if(!products.length)g='<p>لسه ما في أصناف، ضيفها من شاشة المخزون</p>';
  products.forEach(function(x){g+='<button class="item" onclick="sell('+x.id+')">'+x.name+'<small>سعر مقترح '+x.price+' - باقي '+x.stock+'</small></button>';});
  $('grid').innerHTML=g;
- sales.forEach(function(s){t+=s.price;p+=s.profit;c+=s.commission;if(!s.synced)u++;});
- expenses.forEach(function(x){e+=x.amount;if(!x.synced)u++;});
- $('summary').innerHTML='<b>ملخص هذا التلفون</b><br>عمليات بيع: '+sales.length+'<br>إجمالي البيع: '+t+'<br>الربح: '+p+'<br>نسبة العامل: '+c+'<br>المصروفات: '+e+'<br><b>الصافي للمالك: '+(p-c-e)+'</b><br>لسه ما اتزامنت: '+u;
+ var sl='<b>الأصناف ('+products.length+')</b>';
+ products.forEach(function(x){sl+='<div class="row">'+x.name+' - باقي '+x.stock+' - سعر '+x.price+'</div>';});
+ $('stockList').innerHTML=sl;
+ var v=totals();
+ $('summary').innerHTML='<b>ملخص هذا التلفون</b><br>عمليات بيع: '+sales.length+'<br>إجمالي البيع: '+v.t+'<br>الربح: '+v.p+'<br>نسبة العامل: '+v.c+'<br>المصروفات: '+v.e+'<br><b>الصافي للمالك: '+(v.p-v.c-v.e)+'</b>';
+ $('closeInfo').innerHTML='<b>مبيعات اليوم في هذا التلفون</b><br>عدد العمليات: '+sales.length+'<br>الإجمالي: '+v.t+'<br><b>'+v.u+' عملية لسه ما اتزامنت</b><br>آخر مزامنة: '+(localStorage.getItem('lastSync')||'لسه ما حصلت')+'<br>العمليات محفوظة في الهاتف ولن يتم فقدان أي بيانات';
 }
-function setMode(m){mode=m;$('wBtn').className=m=='worker'?'on':'';$('oBtn').className=m=='owner'?'on':'';$('modeNote').textContent=m=='worker'?'مبيعات العامل: عندو 20% من الربح':'مبيعات المالك: لا نسبة للعامل';}
+function setMode(m){mode=m;['wBtn','wBtn2'].forEach(function(id){$(id).className=m=='worker'?'on':'';});['oBtn','oBtn2'].forEach(function(id){$(id).className=m=='owner'?'on':'';});$('modeNote').textContent=m=='worker'?'مبيعات العامل: عندو 20% من الربح':'مبيعات المالك: لا نسبة للعامل';}
 function sell(id){
  var p=products.filter(function(x){return x.id==id;})[0];
  if(!p||p.stock<=0){$('msg').textContent='خلص من المخزون';return;}
@@ -93,19 +168,20 @@ function sell(id){
  token().then(function(t){return patchProduct(t,p);}).catch(function(){});
 }
 function svcCalc(){var q=+$('svcQty').value||0,pr=+$('svcPrice').value||0,co=+$('svcCost').value||0;$('svcTotal').textContent='الإجمالي: '+(q*pr)+' - الربح: '+(q*(pr-co));return[q,pr,co];}
-function addService(){var v=svcCalc();if(!v[0]||!v[1]){$('msg').textContent='دخل العدد والسعر';return;}var pr=v[0]*(v[1]-v[2]);sales.push({name:$('svcType').value,price:v[0]*v[1],profit:pr,who:mode,commission:mode=='worker'?pr*0.2:0,time:new Date().toISOString(),synced:false});save();render();$('msg').textContent='اتسجلت الخدمة بـ '+(v[0]*v[1]);}
-function addExpense(){var a=+$('expAmount').value||0;if(!a){$('msg').textContent='دخل المبلغ';return;}expenses.push({type:$('expType').value,amount:a,note:$('expNote').value,time:new Date().toISOString(),synced:false});save();render();$('msg').textContent='اتسجل مصروف '+a;}
-function addProduct(){var n=$('pName').value.trim(),pr=+$('pPrice').value||0;if(!n||!pr){$('msg').textContent='دخل الاسم والسعر';return;}products.push({id:Date.now(),name:n,cost:+$('pCost').value||0,price:pr,stock:+$('pStock').value||0});save();render();$('msg').textContent='اتضاف '+n+'، ما تنسى ترفع الأصناف';$('pName').value='';$('pCost').value='';$('pPrice').value='';$('pStock').value='';}
+function addService(){var v=svcCalc();if(!v[0]||!v[1]){$('svcMsg').textContent='دخل العدد والسعر';return;}var pr=v[0]*(v[1]-v[2]);sales.push({name:$('svcType').value,price:v[0]*v[1],profit:pr,who:mode,commission:mode=='worker'?pr*0.2:0,time:new Date().toISOString(),synced:false});save();render();$('svcMsg').textContent='اتسجلت الخدمة بـ '+(v[0]*v[1]);}
+function addExpense(){var a=+$('expAmount').value||0;if(!a){$('expMsg').textContent='دخل المبلغ';return;}expenses.push({type:$('expType').value,amount:a,note:$('expNote').value,time:new Date().toISOString(),synced:false});save();render();$('expMsg').textContent='اتسجل مصروف '+a;$('expAmount').value='';$('expNote').value='';}
+function addProduct(){var n=$('pName').value.trim(),pr=+$('pPrice').value||0;if(!n||!pr){$('stockMsg').textContent='دخل الاسم والسعر';return;}products.push({id:Date.now(),name:n,cost:+$('pCost').value||0,price:pr,stock:+$('pStock').value||0});save();render();$('stockMsg').textContent='اتضاف '+n+'، ما تنسى ترفع الأصناف';$('pName').value='';$('pCost').value='';$('pPrice').value='';$('pStock').value='';}
 function login(){$('loginMsg').textContent='جاري الدخول...';fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value,returnSecureToken:true})}).then(function(r){return r.json();}).then(function(d){if(d.idToken){localStorage.setItem('refreshToken',d.refreshToken);localStorage.setItem('loginEmail',d.email);$('loginMsg').textContent='تم الدخول: '+d.email;}else{$('loginMsg').textContent='فشل الدخول، راجع كلمة السر';}}).catch(function(e){$('loginMsg').textContent='خطأ: '+e.message;});}
 function token(){var rt=localStorage.getItem('refreshToken');if(!rt)return Promise.reject(new Error('سجل دخول أول'));return fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)}).then(function(r){return r.json();}).then(function(d){if(d.id_token)return d.id_token;throw new Error('سجل دخول تاني');});}
 function post(t,col,f){return fetch(FB+col,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:f})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
 function patchProduct(t,p){return fetch(FB+'products/'+p.id,{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({fields:{name:{stringValue:p.name},cost:{doubleValue:p.cost},price:{doubleValue:p.price},stock:{doubleValue:p.stock}}})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});}
-function upProducts(){$('syncMsg').textContent='جاري رفع الأصناف...';token().then(function(t){return Promise.all(products.map(function(p){return patchProduct(t,p);}));}).then(function(){$('syncMsg').textContent='اترفعت '+products.length+' صنف';}).catch(function(e){$('syncMsg').textContent='فشل الرفع: '+e.message;});}
-function downProducts(){$('syncMsg').textContent='جاري جلب الأصناف...';token().then(function(t){return fetch(FB+'products?pageSize=1000',{headers:{'Authorization':'Bearer '+t}}).then(function(r){return r.json();});}).then(function(res){products=(res.documents||[]).map(function(d){var f=d.fields||{};return{id:Number(d.name.split('/').pop()),name:str(f.name),cost:num(f.cost),price:num(f.price),stock:num(f.stock)};});save();render();$('syncMsg').textContent='وصلت '+products.length+' صنف من السحابة';}).catch(function(e){$('syncMsg').textContent='فشل الجلب: '+e.message;});}
-function syncNow(){$('syncMsg').textContent='جاري المزامنة...';token().then(function(t){var j=[];sales.forEach(function(s){if(!s.synced)j.push(post(t,'sales',{name:{stringValue:s.name},price:{doubleValue:s.price},profit:{doubleValue:s.profit},who:{stringValue:s.who},commission:{doubleValue:s.commission},time:{stringValue:s.time}}).then(function(){s.synced=true;}));});expenses.forEach(function(e){if(!e.synced)j.push(post(t,'expenses',{type:{stringValue:e.type},amount:{doubleValue:e.amount},note:{stringValue:e.note||''},time:{stringValue:e.time}}).then(function(){e.synced=true;}));});if(!j.length){$('syncMsg').textContent='ما في جديد';return;}return Promise.all(j).then(function(){save();render();$('syncMsg').textContent='تمت مزامنة '+j.length+' عملية';});}).catch(function(e){save();render();$('syncMsg').textContent='فشلت: '+e.message;});}
+function upProducts(){$('stockMsg').textContent='جاري رفع الأصناف...';token().then(function(t){return Promise.all(products.map(function(p){return patchProduct(t,p);}));}).then(function(){$('stockMsg').textContent='اترفعت '+products.length+' صنف';}).catch(function(e){$('stockMsg').textContent='فشل الرفع: '+e.message;});}
+function downProducts(){$('stockMsg').textContent='جاري جلب الأصناف...';token().then(function(t){return fetch(FB+'products?pageSize=1000',{headers:{'Authorization':'Bearer '+t}}).then(function(r){return r.json();});}).then(function(res){products=(res.documents||[]).map(function(d){var f=d.fields||{};return{id:Number(d.name.split('/').pop()),name:str(f.name),cost:num(f.cost),price:num(f.price),stock:num(f.stock)};});save();render();$('stockMsg').textContent='وصلت '+products.length+' صنف من السحابة';}).catch(function(e){$('stockMsg').textContent='فشل الجلب: '+e.message;});}
+function syncNow(){$('syncMsg').textContent='جاري المزامنة...';token().then(function(t){var j=[];sales.forEach(function(s){if(!s.synced)j.push(post(t,'sales',{name:{stringValue:s.name},price:{doubleValue:s.price},profit:{doubleValue:s.profit},who:{stringValue:s.who},commission:{doubleValue:s.commission},time:{stringValue:s.time}}).then(function(){s.synced=true;}));});expenses.forEach(function(e){if(!e.synced)j.push(post(t,'expenses',{type:{stringValue:e.type},amount:{doubleValue:e.amount},note:{stringValue:e.note||''},time:{stringValue:e.time}}).then(function(){e.synced=true;}));});if(!j.length){$('syncMsg').textContent='ما في جديد، كلو متزامن';return;}return Promise.all(j).then(function(){save();localStorage.setItem('lastSync',new Date().toLocaleString('ar'));render();$('syncMsg').textContent='تم إغلاق اليوم ومزامنة '+j.length+' عملية';});}).catch(function(e){save();render();$('syncMsg').textContent='فشلت: '+e.message+'، بياناتك محفوظة في التلفون';});}
+function waBackup(){var v=totals();var txt='ملخص مكتبة أخو التيمان%0Aعمليات البيع: '+sales.length+'%0Aالإجمالي: '+v.t+'%0Aالربح: '+v.p+'%0Aنسبة العامل: '+v.c+'%0Aالمصروفات: '+v.e+'%0Aالصافي: '+(v.p-v.c-v.e);window.open('https://wa.me/?text='+txt,'_blank');}
 function num(f){return f?Number(f.doubleValue||f.integerValue||0):0;}
 function str(f){return f?f.stringValue||'':'';}
-function fetchCloud(){$('syncMsg').textContent='جاري الجلب...';token().then(function(t){var h={'Authorization':'Bearer '+t};return Promise.all([fetch(FB+'sales?pageSize=1000',{headers:h}).then(function(r){return r.json();}),fetch(FB+'expenses?pageSize=1000',{headers:h}).then(function(r){return r.json();})]);}).then(function(res){var d=res[0].documents||[],ed=res[1].documents||[],t=0,p=0,c=0,w=0,o=0,e=0,lines='';d.forEach(function(x){var f=x.fields||{};t+=num(f.price);p+=num(f.profit);c+=num(f.commission);if(str(f.who)=='worker')w+=num(f.price);else o+=num(f.price);lines+=str(f.name)+' - '+num(f.price)+' - '+(str(f.who)=='worker'?'العامل':'المالك')+'<br>';});ed.forEach(function(x){e+=num((x.fields||{}).amount);});$('cloud').innerHTML='<b>كل المحل من السحابة</b><br>بيع العامل: '+w+'<br>بيع المالك: '+o+'<br>الإجمالي: '+t+'<br>الربح: '+p+'<br>نسبة العامل: '+c+'<br>المصروفات: '+e+'<br><b>الصافي: '+(p-c-e)+'</b><hr>'+lines;$('syncMsg').textContent='تم الجلب';}).catch(function(e){$('syncMsg').textContent='فشل الجلب: '+e.message;});}
+function fetchCloud(){$('repMsg').textContent='جاري الجلب...';token().then(function(t){var h={'Authorization':'Bearer '+t};return Promise.all([fetch(FB+'sales?pageSize=1000',{headers:h}).then(function(r){return r.json();}),fetch(FB+'expenses?pageSize=1000',{headers:h}).then(function(r){return r.json();})]);}).then(function(res){var d=res[0].documents||[],ed=res[1].documents||[],t=0,p=0,c=0,w=0,o=0,e=0,lines='';d.forEach(function(x){var f=x.fields||{};t+=num(f.price);p+=num(f.profit);c+=num(f.commission);if(str(f.who)=='worker')w+=num(f.price);else o+=num(f.price);lines+=str(f.name)+' - '+num(f.price)+' - '+(str(f.who)=='worker'?'العامل':'المالك')+'<br>';});ed.forEach(function(x){e+=num((x.fields||{}).amount);});$('cloud').innerHTML='<b>كل المحل من السحابة</b><br>بيع العامل: '+w+'<br>بيع المالك: '+o+'<br>الإجمالي: '+t+'<br>الربح: '+p+'<br>نسبة العامل: '+c+'<br>المصروفات: '+e+'<br><b>الصافي: '+(p-c-e)+'</b><hr>'+lines;$('repMsg').textContent='تم الجلب';}).catch(function(e){$('repMsg').textContent='فشل الجلب: '+e.message;});}
 function clearAll(){
  if(!confirm('متأكد؟ حيتمسح كل شيء: الأصناف والبيع والمصروفات'))return;
  $('clearMsg').textContent='جاري المسح...';
@@ -125,13 +201,16 @@ function clearAll(){
 $('loginBtn').onclick=login;
 $('wBtn').onclick=function(){setMode('worker');};
 $('oBtn').onclick=function(){setMode('owner');};
+$('wBtn2').onclick=function(){setMode('worker');};
+$('oBtn2').onclick=function(){setMode('owner');};
 $('svcBtn').onclick=addService;$('expBtn').onclick=addExpense;
 $('addBtn').onclick=addProduct;$('syncBtn').onclick=syncNow;
 $('fetchBtn').onclick=fetchCloud;$('clearBtn').onclick=clearAll;
 $('upProdBtn').onclick=upProducts;$('downProdBtn').onclick=downProducts;
+$('waBtn').onclick=waBackup;
 $('svcQty').oninput=svcCalc;$('svcPrice').oninput=svcCalc;$('svcCost').oninput=svcCalc;
 var em=localStorage.getItem('loginEmail');if(em)$('loginMsg').textContent='مسجل دخول: '+em;
-render();
+netCheck();render();
 </script>
 </body>
 </html>
