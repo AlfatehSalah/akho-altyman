@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مكتبة أخو التيمان</title>
+ <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+ </script>
 <style>
 body{font-family:sans-serif;background:#2b1055;color:#fff;text-align:center;padding:18px 14px;margin:0}
 h1{color:#f5c542;margin:6px 0 0;font-size:30px}
